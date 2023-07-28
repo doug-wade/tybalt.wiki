@@ -66,6 +66,58 @@ defineComponent({
 
 The order specified by array is the precedence -- the items later in the list overwrite the items earlier in the list.
 
+### Cons
+
+- why not re-render the generated styles from other observables from the render function?
+
+## Option 3: Add all keys from render function as css variables
+
+```js
+/**
+*  Produces:
+*
+*  :root {
+*    var(--theme-dark-blue): #1bd;
+*    var(--custom-class-name): #2ce;
+*  } 
+*
+*/
+defineComponent({
+  contexts: { theme },
+  render: ({ customColor }) {
+    return { customColor: cssCase(customColor) };
+  }
+})
+```
+
+### Cons
+
+- you have to prefix the css variable with the object name
+- high odds of collisions, given the large number of css variables generated
+
+## Option 4: Add a different option
+
+```js
+// Note that the values passed as props and the contexts are added to the style
+// 
+defineComponent({
+  contexts: { userTheme, pageTheme },
+  props: { exampleProp: required() },
+  renderKeysToCssVariables: ['exampleProp', 'userTheme'],
+})
+```
+
+### Cons
+
+- Magic strings 
+- Requires you to add an option for best performance in the default case
+
+## Option 5: Return a different shaped object from render
+
+### Cons
+
+- Requires us to reserve return values from the render method
+
 ## Open Questions
 
 If I wanted to remove an option from a theme object, how would I do that?
